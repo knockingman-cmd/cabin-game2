@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>テロルの小屋暮らし | TERORU'S CABIN LIFE</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;}
+body{font-family:-apple-system,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',sans-serif;color:#e8dcc8;transition:background 1s;-webkit-text-size-adjust:100%;}
+button{cursor:pointer;font-family:inherit;transition:all 0.15s;-webkit-tap-highlight-color:transparent;}
+button:active{transform:scale(0.97);}
+/* ── レイアウト全体 ── */
+#app{
+  min-height:100vh;min-height:100dvh;
+  max-width:500px;margin:0 auto;
+  display:flex;flex-direction:column;
+  padding:10px 12px 0;
+}
+.tab-content{flex:1;padding-bottom:4px;}
+.tab-content::-webkit-scrollbar{width:3px;}
+.tab-content::-webkit-scrollbar-thumb{background:#4a7a30;border-radius:2px;}
+/* ── ヘッダー ── */
+.sub-title{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:#8aaa68;}
+h1{font-size:18px;font-weight:900;color:#d4c89a;line-height:1.1;}
+.season-info{font-size:11px;color:#a0b880;margin-top:1px;}
+.header-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+.header-left{flex:1;}
+.act-badge{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:8px;padding:5px 10px;font-size:13px;font-weight:800;white-space:nowrap;}
+/* ── ステータス ── */
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:5px;}
+.stat-card{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:6px 10px;}
+.stat-label{font-size:10px;color:#a0b880;font-weight:600;}
+.stat-val{font-size:14px;font-weight:700;color:#e8dcc8;line-height:1.2;}
+.stat-sub{font-size:10px;color:#8aaa68;}
+/* ── バー ── */
+.bars{display:flex;gap:10px;margin-bottom:5px;padding:6px 10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:10px;}
+.bar-wrap{flex:1;}
+.bar-head{display:flex;justify-content:space-between;font-size:11px;color:#a0b880;margin-bottom:3px;font-weight:600;}
+.bar-track{height:6px;background:rgba(255,255,255,0.1);border-radius:3px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:3px;transition:width 0.4s;}
+/* ── タブ ── */
+.tabs{display:flex;gap:4px;margin-bottom:5px;}
+.tab-btn{flex:1;padding:7px 2px;border-radius:8px;border:none;font-size:12px;font-weight:700;color:#a0b880;background:rgba(255,255,255,0.06);}
+.tab-btn.active{color:#fff;}
+/* ── アクションタブ専用（スクロールなし全画面） ── */
+.action-tab{flex:1;overflow:hidden;display:flex;flex-direction:column;}
+.action-tab .action-grid{flex:1;}
+/* ── アクション ── */
+.action-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;height:100%;}
+.action-btn{background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.14);border-radius:14px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#e8dcc8;width:100%;text-align:center;flex:1;}
+.action-btn:active{transform:scale(0.94);}
+.action-btn:hover{background:rgba(255,255,255,0.11);}
+.action-btn.boosted{border-color:rgba(138,238,64,0.45);background:rgba(138,238,64,0.06);}
+.action-icon{font-size:28px;line-height:1;}
+.action-text{width:100%;}
+.action-name{font-size:13px;font-weight:800;color:#e8dcc8;line-height:1.3;}
+.action-boost{font-size:10px;line-height:1.4;margin-top:1px;}
+.action-cost{font-size:10px;color:#d4a060;font-weight:600;margin-top:1px;}
+/* ── リスト系 ── */
+.list-item{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:9px 12px;display:flex;align-items:center;gap:10px;margin-bottom:6px;}
+.list-item.done{background:rgba(74,122,48,0.18);border-color:rgba(138,238,64,0.35);}
+.list-icon{font-size:22px;flex-shrink:0;}
+.list-body{flex:1;}
+.list-title{font-size:13px;font-weight:700;color:#e8dcc8;}
+.list-title.done{color:#8aee40;}
+.list-desc{font-size:11px;color:#a0b880;margin-top:2px;line-height:1.4;}
+.list-reward{font-size:12px;color:#f0a830;white-space:nowrap;font-weight:700;}
+.equip-icon{font-size:24px;flex-shrink:0;}
+.equip-price{font-size:11px;color:#f0a830;margin-top:2px;font-weight:600;}
+.buy-btn{padding:7px 12px;border-radius:8px;border:none;font-size:12px;font-weight:700;flex-shrink:0;}
+.buy-btn.ok{background:#4a7a30;color:#fff;}
+.buy-btn.ng{background:rgba(255,255,255,0.08);color:#8aaa68;cursor:not-allowed;}
+.owned-badge{font-size:12px;color:#8aee40;font-weight:700;white-space:nowrap;}
+/* ── ログ ── */
+.log-box{background:rgba(0,0,0,0.2);border-radius:10px;padding:10px;}
+.log-entry{font-size:12px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.05);line-height:1.6;color:#a0b880;}
+.log-entry:first-child{color:#d4e8a0;}
+/* ── ボトムボタン（非表示） ── */
+.bottom-btns{display:none;}
+.save-note{display:none;}
+/* ── フローティングボタン ── */
+.floating-btns{
+  position:fixed;bottom:0;left:0;right:0;
+  display:flex;gap:10px;
+  padding:14px 16px max(28px,env(safe-area-inset-bottom));
+  background:linear-gradient(to top,rgba(0,0,0,0.93) 55%,transparent);
+  z-index:50;
+  transform:translateY(120%);
+  transition:transform 0.42s cubic-bezier(0.34,1.56,0.64,1);
+  pointer-events:none;
+}
+.floating-btns.visible{transform:translateY(0);pointer-events:all;}
+.next-btn{flex:2;padding:17px;border-radius:14px;border:none;color:#fff;font-size:17px;font-weight:800;letter-spacing:0.3px;}
+.reset-btn{flex:0 0 58px;padding:17px 0;border-radius:14px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.08);color:#a0b880;font-size:20px;}
+#notif{display:none;position:fixed;top:16px;left:50%;transform:translateX(-50%);padding:11px 24px;border-radius:12px;font-size:14px;z-index:999;box-shadow:0 4px 20px rgba(0,0,0,0.5);white-space:nowrap;border:1px solid;font-weight:600;}
+#notif.info{background:#0e2a3a;border-color:#2a6a8a;color:#e8dcc8;}
+#notif.success{background:#1e3d1a;border-color:#5a9e50;color:#e8dcc8;}
+#notif.warn{background:#4a2a08;border-color:#c8841a;color:#e8dcc8;}
+#notif.quest{background:#2a4a10;border-color:#8aee40;color:#e8dcc8;}
+#modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:100;align-items:center;justify-content:center;padding:20px;}
+#modal.show{display:flex;}
+.modal-box{background:#1a2a10;border-radius:16px;padding:28px;max-width:340px;width:100%;text-align:center;}
+.modal-emoji{font-size:44px;margin-bottom:12px;}
+.modal-title{font-size:18px;font-weight:800;margin-bottom:10px;}
+.modal-desc{font-size:15px;color:#b0c890;margin-bottom:24px;line-height:1.8;}
+.modal-ok{width:100%;padding:14px;border-radius:10px;border:none;color:#fff;font-size:16px;font-weight:800;cursor:pointer;}
+</style>
+</head>
+<body>
+<div id="notif"></div>
+<div id="modal">
+  <div class="modal-box">
+    <div class="modal-emoji" id="modal-emoji"></div>
+    <div class="modal-title" id="modal-title"></div>
+    <div class="modal-desc" id="modal-desc"></div>
+    <button class="modal-ok" id="modal-ok" onclick="applyEvent()">了解！</button>
+  </div>
+</div>
+<div id="confirm-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:200;align-items:center;justify-content:center;padding:20px;">
+  <div style="background:#1a2a10;border:2px solid #e07830;border-radius:16px;padding:28px;max-width:300px;width:100%;text-align:center;">
+    <div style="font-size:36px;margin-bottom:12px;">⚠️</div>
+    <div style="font-size:16px;font-weight:800;color:#e07830;margin-bottom:10px;">リセットしますか？</div>
+    <div style="font-size:13px;color:#a0b880;margin-bottom:24px;line-height:1.7;">すべての進行状況が<br>失われます。</div>
+    <div style="display:flex;gap:10px;">
+      <button onclick="cancelReset()" style="flex:1;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.06);color:#8aaa68;font-size:14px;font-weight:700;cursor:pointer;">キャンセル</button>
+      <button onclick="confirmReset()" style="flex:1;padding:12px;border-radius:10px;border:none;background:linear-gradient(135deg,#c05020,#803010);color:#fff;font-size:14px;font-weight:700;cursor:pointer;">リセット</button>
+    </div>
+  </div>
+</div>
+<div id="clear-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:300;align-items:center;justify-content:center;padding:20px;">
+  <div style="background:linear-gradient(160deg,#1a3a10,#2a4a1a);border:2px solid #8aee40;border-radius:20px;padding:32px 24px;max-width:340px;width:100%;text-align:center;">
+    <div style="font-size:56px;margin-bottom:12px;">🏡🌲</div>
+    <div style="font-size:11px;letter-spacing:4px;color:#8aee40;margin-bottom:8px;">CONGRATULATIONS</div>
+    <div style="font-size:20px;font-weight:900;color:#d4e8a0;margin-bottom:16px;">夢の山の家、完成！</div>
+    <div style="background:rgba(0,0,0,0.3);border-radius:12px;padding:14px;margin-bottom:16px;font-size:13px;color:#b0c890;line-height:2.0;" id="clear-stats"></div>
+    <div style="font-size:13px;color:#8aaa68;margin-bottom:24px;line-height:1.8;">日本のとある森の奥に、<br>テロルの小屋暮らしが完成した。<br>でも、旅はまだ続く。</div>
+    <button onclick="document.getElementById('clear-modal').style.display='none'" style="width:100%;padding:14px;border-radius:12px;border:none;background:linear-gradient(135deg,#6aaa30,#2d5a1a);color:#fff;font-size:15px;font-weight:800;cursor:pointer;">🌅 暮らしを続ける</button>
+  </div>
+</div>
+<div id="fixed-bottom">
+  <div class="fb-inner">
+    <button class="next-btn" id="fb-next" onclick="nextDay()">🌅 次の日へ</button>
+    <button class="reset-btn" onclick="resetGame()">🔄</button>
+  </div>
+</div>
+<div id="app"></div>
+<div class="floating-btns" id="floating-btns">
+  <button class="next-btn" id="float-next" onclick="nextDay()">🌅 次の日へ</button>
+  <button class="reset-btn" onclick="resetGame()">🔄</button>
+</div>
+<script>
+const SEASONS=["spring","summer","autumn","winter"];
+const SM={
+  spring:{label:"🌸 春",bg:"linear-gradient(160deg,#1a2e1a 0%,#2d3a1e 60%,#1e2a14 100%)",accent:"#7ec850",
+    descs:["スギ花粉がひどい…","今日もアレグラを飲んだ","目がかゆい…","鼻がつまる季節","桜が咲き始めた","春の風が気持ちいい","山菜の季節がきた","朝霧が美しい"]},
+  summer:{label:"🌻 夏",bg:"linear-gradient(160deg,#1a2818 0%,#2d3a1e 60%,#1e2a14 100%)",accent:"#e8c030",
+    descs:["山の夏は涼しい","蝉の声がうるさい","夕立が来そうだ","星空がきれいな夜","川で涼んだ","薪ストーブは封印中","ヒグラシが鳴いている","夏草が茂ってきた"]},
+  autumn:{label:"🍂 秋",bg:"linear-gradient(160deg,#2a1e10 0%,#3a2e14 60%,#1e2a14 100%)",accent:"#e07830",
+    descs:["薪の季節がきた","紅葉が美しい","キノコが出始めた","朝晩が冷えてきた","栗を拾った","薪割りが気持ちいい","焚き火の煙が漂う","星が近く見える夜"]},
+  winter:{label:"❄️ 冬",bg:"linear-gradient(160deg,#101828 0%,#1e2a3a 60%,#1a2a14 100%)",accent:"#80c8e8",
+    descs:["雪が深い…でも静かでいい","ストーブが恋しい","水道が凍りそうだ","粉雪が舞っている","熊が冬眠中らしい","薪ストーブフル稼働","吐く息が白い","静寂の中の小屋"]},
+};
+function getDayDesc(season,day){const d=SM[season].descs;return d[day%d.length];}
+const CAT_NAMES=["クロ","シロ","チャ","トラ","ミケ","ハナ","コテツ","モコ"];
+const EQ=[
+  {id:"axe",    name:"チェーンソー",          icon:"⛏️", price:65000,  desc:"木材の収穫量2倍"},
+  {id:"camera", name:"α7IV",                icon:"📷", price:300000, desc:"動画の登録者増加2倍"},
+  {id:"wallet", name:"ハードウェアウォレット", icon:"🔐", price:15000,  desc:"ハックリスク消滅＋暴落ダメージ半減。未所持だとBTC盗難の危険あり！"},
+  {id:"boots",  name:"登山ブーツ",            icon:"👢", price:30000,  desc:"休息時の体力回復+20"},
+  {id:"solar",  name:"ソーラーパネル",         icon:"☀️", price:100000, desc:"毎日2,000円の収入"},
+  {id:"drone",  name:"ドローン",              icon:"🚁", price:120000, desc:"【消耗品】使うと必ず猫に出会える（1回限り）"},
+];
+const QD=[
+  {id:"q1", title:"初めての薪割り",   icon:"🪓",   cond:s=>s.wood>=20,       reward:5000,   desc:"木材を20本集めよう"},
+  {id:"q2", title:"初投稿！",         icon:"📹",   cond:s=>s.subs>=500,      reward:10000,  desc:"登録者500人を達成"},
+  {id:"q3", title:"BTC積立デビュー",  icon:"₿",    cond:s=>s.btc>=0.005,     reward:5000,   desc:"BTC0.005枚を保有"},
+  {id:"q4", title:"猫と暮らす",       icon:"🐱",   cond:s=>s.cats.length>=1, reward:3000,   desc:"猫を1匹なつかせる"},
+  {id:"q5", title:"小屋改築 Lv3",    icon:"🏠",   cond:s=>s.lv>=3,          reward:20000,  desc:"小屋をLv3に"},
+  {id:"q6", title:"1万人達成！",      icon:"🎉",   cond:s=>s.subs>=10000,    reward:100000, desc:"チャンネル1万人達成"},
+  {id:"q7", title:"猫ファミリー",     icon:"🐱🐱", cond:s=>s.cats.length>=3, reward:15000,  desc:"猫を3匹なつかせる"},
+  {id:"q8", title:"BTC 0.1枚",       icon:"₿₿",   cond:s=>s.btc>=0.01,      reward:50000,  desc:"BTC0.01枚を保有"},
+  {id:"q9", title:"山の職人",         icon:"🔨",   cond:s=>s.lv>=7,          reward:80000,  desc:"小屋をLv7に"},
+  {id:"q10",title:"小屋暮らし完成形", icon:"🏡",   cond:s=>s.lv>=10,         reward:200000, desc:"小屋をLv10(MAX)に"},
+];
+const SE={
+  spring:[
+    {title:"🌸 花見イベント",desc:"山の桜が満開！幸福度+30、登録者+500",fx:s=>{s.happiness=Math.min(100,s.happiness+30);s.subs+=500;}},
+    {title:"🤧 花粉大発生",  desc:"アレグラを飲んで乗り切った。体力-20",fx:s=>{s.energy=Math.max(0,s.energy-20);}},
+  ],
+  summer:[
+    {title:"🎆 夏祭り",      desc:"地域の夏祭りに参加！幸福+20、5,000円獲得",fx:s=>{s.happiness=Math.min(100,s.happiness+20);s.money+=5000;}},
+    {title:"🥵 猛暑日",      desc:"山でも暑い…体力-15",fx:s=>{s.energy=Math.max(0,s.energy-15);}},
+  ],
+  autumn:[
+    {title:"🍄 きのこ大豊作",desc:"山でキノコを発見！8,000円で売れた",fx:s=>{s.money+=8000;}},
+    {title:"🌀 台風接近",    desc:"小屋に籠もった。体力回復+20",fx:s=>{s.energy=Math.min(100,s.energy+20);}},
+  ],
+  winter:[
+    {title:"❄️ 大雪",        desc:"薪ストーブをフル稼働。木材-5、幸福+15",fx:s=>{s.wood=Math.max(0,s.wood-5);s.happiness=Math.min(100,s.happiness+15);}},
+    {title:"🎍 新年",         desc:"あけましておめでとう！30,000円の臨時収入",fx:s=>{s.money+=30000;}},
+  ],
+};
+
+function fresh(){return{day:1,season:"spring",money:30000,btc:0,btcPrice:15000000,energy:100,happiness:70,lv:1,subs:0,cats:[],wood:0,stone:0,metal:0,equip:[],actLeft:3,quests:QD.map(q=>({id:q.id,done:false})),installments:[],debt:0,debtDays:0,debtDueDay:null,cleared:false,log:["🌲 日本のとある森に土地を購入。所持金30,000円。ゼロから小屋暮らしを始めよう！"]};}
+let G=fresh(),PE=null,curTab="action",nTimer;
+try{const s=localStorage.getItem("tcl3");if(s)G=JSON.parse(s);}catch{}
+
+function sv(){try{localStorage.setItem("tcl3",JSON.stringify(G));}catch{}}
+function fmt(n){if(n>=100000000)return(n/100000000).toFixed(1)+"億";if(n>=10000)return(n/10000).toFixed(1)+"万";return Math.round(n).toLocaleString();}
+function has(id){return G.equip.includes(id);}
+function hasOrInstalling(id){
+  // 分割払い中でも使える装備（設置系）
+  const installActive=["solar","camera","axe","wallet"];
+  if(installActive.includes(id)&&G.installments&&G.installments.find(i=>i.id===id))return true;
+  return G.equip.includes(id);
+}
+function lg(m){G.log.unshift(m);if(G.log.length>25)G.log.pop();}
+
+function notify(msg,type="info"){
+  const el=document.getElementById("notif");
+  el.textContent=msg;el.className=type;el.style.display="block";
+  clearTimeout(nTimer);nTimer=setTimeout(()=>el.style.display="none",3000);
+}
+function checkQ(){
+  let b=0;
+  QD.forEach(qd=>{const qs=G.quests.find(q=>q.id===qd.id);if(qs&&!qs.done&&qd.cond(G)){qs.done=true;b+=qd.reward;}});
+  if(b>0){G.money+=b;notify("🎉 クエスト達成！ "+fmt(b)+"円","quest");}
+  // クリア判定：小屋Lv10達成（一度だけ）
+  if(G.lv>=10&&!G.cleared){
+    G.cleared=true;
+    sv();
+    const bv=Math.round(G.btc*G.btcPrice);
+    document.getElementById("clear-stats").innerHTML=
+      "📅 Day "+G.day+" でクリア達成！<br>"+
+      "📺 登録者 "+fmt(G.subs)+"人<br>"+
+      "₿ BTC "+G.btc.toFixed(4)+"枚（"+fmt(bv)+"円）<br>"+
+      "🐱 猫 "+G.cats.length+"匹<br>"+
+      "📋 クエスト "+G.quests.filter(q=>q.done).length+"/"+QD.length+"達成";
+    document.getElementById("clear-modal").style.display="flex";
+  }
+}
+function doAction(id){
+  if(G.actLeft<=0){notify("🌙 今日の行動はここまで！次の日へ進もう","warn");return;}
+  const energyCost={chop:15,film:20,btc:0,build:30,rest:0,explore:10};
+  G.energy=Math.max(0,G.energy-(energyCost[id]||0));
+  G.actLeft--;
+  if(id==="chop"){
+    const g=hasOrInstalling("axe")?6:3; G.wood+=g; G.money+=500;
+    // 石材・金属ドロップ
+    let extra="";
+    const st=Math.random()<0.5?1:0; if(st){G.stone=(G.stone||0)+st;extra+=" 🪨石材+"+st;}
+    const mt=Math.random()<0.25?1:0; if(mt){G.metal=(G.metal||0)+mt;extra+=" 🔩金属+"+mt;}
+    lg("🪓 薪を割った。木材+"+g+"、500円。"+extra);
+    notify("🪓 木材+"+g+"本！"+extra,"success");
+  }
+  else if(id==="film"){const mul=hasOrInstalling("camera")?2:1;const base=Math.max(3,Math.floor(G.subs/50))+Math.floor(Math.random()*10)+G.lv*3;const gain=Math.floor(base*mul);const rpm=G.subs<1000?3:G.subs<10000?6:10;const rev=Math.floor(G.subs*rpm/100*Math.random()*2);G.subs+=gain;G.money+=rev;G.happiness=Math.min(100,G.happiness+5);lg("📹 動画投稿。+"+gain+"人登録、"+rev.toLocaleString()+"円収益。");notify("📹 +"+gain+"人！"+rev.toLocaleString()+"円","success");}
+  else if(id==="btc"){if(G.money<10000){G.actLeft++;notify("💸 お金が足りない！","warn");render();return;}const b=10000/G.btcPrice;G.money-=10000;G.btc=parseFloat((G.btc+b).toFixed(8));G.happiness=Math.min(100,G.happiness+5);lg("₿ BTC積立10,000円。+"+b.toFixed(6)+"BTC。幸福度+5");notify("₿ 積立完了！+"+b.toFixed(5)+"BTC","success");}
+  else if(id==="btcsell"){
+    if(G.btc<=0){G.actLeft++;notify("₿ 売るBTCがない！","warn");render();return;}
+    // 借金があれば借金返済に充当、なければ現金化（0.001BTCずつ売却）
+    const sellAmt=parseFloat(Math.min(G.btc,0.001).toFixed(8));
+    const sellYen=Math.round(sellAmt*G.btcPrice);
+    G.btc=parseFloat((G.btc-sellAmt).toFixed(8));
+    if(G.debt>0){
+      const repay=Math.min(sellYen,G.debt);
+      G.debt=Math.max(0,G.debt-repay);
+      G.money+=sellYen-repay;
+      lg("₿ BTC"+sellAmt.toFixed(4)+"枚を売却→"+sellYen.toLocaleString()+"円。借金返済に"+repay.toLocaleString()+"円充当（残債"+G.debt.toLocaleString()+"円）");
+      notify("₿→💴 借金返済に充当！残債"+fmt(G.debt)+"円","success");
+    } else {
+      G.money+=sellYen;
+      lg("₿ BTC"+sellAmt.toFixed(4)+"枚を売却。+"+sellYen.toLocaleString()+"円");
+      notify("₿→💴 "+sellYen.toLocaleString()+"円に換金！","success");
+    }
+  }
+  else if(id==="build"){
+    // レベル段階別の必要素材・資金
+    const lv=G.lv;
+    let needWood,needStone,needMetal,needMoney,lvGain;
+    if(lv<3){       needWood=3;  needStone=0; needMetal=0; needMoney=0;     lvGain=0.5;}  // 2回で+1
+    else if(lv<5){  needWood=7;  needStone=1; needMetal=0; needMoney=2500;  lvGain=0.25;} // 4回で+1
+    else if(lv<7){  needWood=12; needStone=4; needMetal=1; needMoney=10000; lvGain=0.2;}  // 5回で+1
+    else if(lv<9){  needWood=20; needStone=7; needMetal=3; needMoney=25000; lvGain=0.1;}  // 10回で+1
+    else{           needWood=30; needStone=12;needMetal=5; needMoney=50000; lvGain=0.1;}  // 10回で+1
+    // 不足チェック
+    if(G.wood<needWood){G.actLeft++;notify("🪵 木材が足りない！（必要:"+needWood+"本 / 所持:"+G.wood+"本）","warn");render();return;}
+    if((G.stone||0)<needStone){G.actLeft++;notify("🪨 石材が足りない！（必要:"+needStone+"個 / 所持:"+(G.stone||0)+"個）","warn");render();return;}
+    if((G.metal||0)<needMetal){G.actLeft++;notify("🔩 金属が足りない！（必要:"+needMetal+"個 / 所持:"+(G.metal||0)+"個）","warn");render();return;}
+    if(G.money<needMoney){G.actLeft++;notify("💸 資金が足りない！（必要:"+needMoney.toLocaleString()+"円 / 所持:"+G.money.toLocaleString()+"円）","warn");render();return;}
+    // 消費
+    G.wood-=needWood;
+    G.stone=Math.max(0,(G.stone||0)-needStone);
+    G.metal=Math.max(0,(G.metal||0)-needMetal);
+    G.money-=needMoney;
+    G.lv=Math.min(10,parseFloat((G.lv+lvGain).toFixed(1)));
+    G.happiness=Math.min(100,G.happiness+5);
+    const matLog="木材-"+needWood+(needStone>0?"・石材-"+needStone:"")+(needMetal>0?"・金属-"+needMetal:"")+(needMoney>0?"・"+needMoney.toLocaleString()+"円":"");
+    lg("🔨 小屋改良。"+matLog+" → "+cabinEmoji(G.lv)+"（Lv"+G.lv+"）");
+    notify("🔨 "+cabinEmoji(G.lv)+"（Lv"+G.lv+"）","success");
+  }
+  else if(id==="parttime"){
+    if(G.actLeft<2){notify("🏪 アルバイトは一日の最初にしか選べません","warn");G.actLeft++;render();return;}
+    const pay=8000;
+    G.money+=pay;
+    G.happiness=Math.max(0,G.happiness-20);
+    G.actLeft=0; // 一日丸ごと使う
+    lg("🏪 一日アルバイトをした。+"+pay.toLocaleString()+"円。でも…なんで俺こんなことしてるんだろう。幸福度-20");
+    notify("🏪 一日潰れた…+"+pay.toLocaleString()+"円（幸福度-20）","warn");
+  }
+  else if(id==="rest"){const r=has("boots")?60:40;G.energy=Math.min(100,G.energy+r);G.happiness=Math.min(100,G.happiness+10);lg("☕ ゆっくり休んだ。体力が回復した。");notify("☕ 体力回復！（残り行動"+(G.actLeft)+"回）","info");}
+  else if(id==="explore"){
+    // 石材・金属は散策で必ず少量入手
+    const es=Math.floor(Math.random()*3)+1;
+    const em=Math.floor(Math.random()*2)+(G.lv>=5?1:0);
+    G.stone=(G.stone||0)+es;
+    G.metal=(G.metal||0)+em;
+    let matLog="🪨石材+"+es+(em>0?"・🔩金属+"+em:"");
+    // 猫判定
+    const ch=has("drone")?1.0:0.03;
+    if(Math.random()<ch&&G.cats.length<5){
+      const n=CAT_NAMES.find(n=>!G.cats.includes(n))||"ニャン";
+      G.cats.push(n);G.happiness=Math.min(100,G.happiness+15);
+      // ドローンは1回使用で消耗
+      if(has("drone")){
+        G.equip=G.equip.filter(e=>e!=="drone");
+        lg("🚁 ドローンで上空から探索！"+n+"を発見！（ドローン使用済み）"+matLog);
+        notify("🐱 "+n+"がなついた！🚁ドローン消費","success");
+      } else {
+        lg("🌲 散策中、"+n+"に出会った！運がよかった！"+matLog);
+        notify("🐱 "+n+"がなついた！ "+matLog,"success");
+      }
+    } else {
+      G.happiness=Math.min(100,G.happiness+5);
+      lg("🌲 山を散策。"+matLog+"を拾った。");
+      notify("🌲 散策完了！"+matLog,"info");
+    }
+  }
+  checkQ();sv();render();
+  if(G.actLeft<=0){setTimeout(()=>notify("🌙 今日の行動が終わった。「次の日へ」を押そう！","info"),500);}
+}
+function buyEq(id,mode){
+  const eq=EQ.find(e=>e.id===id);if(!eq)return;
+  if(has(id)){notify("✅ すでに持っている","info");return;}
+  if(G.installments&&G.installments.find(i=>i.id===id)){notify("⏳ 分割払い進行中","info");return;}
+  if(mode==="full"){
+    if(G.money<eq.price){notify("💸 お金が足りない！","warn");return;}
+    G.money-=eq.price;G.equip.push(id);lg("🛒 "+eq.name+"を一括購入！");notify("🎉 "+eq.name+"を手に入れた！","quest");
+  } else {
+    if(id==="drone"){notify("🚁 ドローンは一括購入のみです","warn");return;}
+    // 分割払い：頭金20%、残り5回払い
+    const down=Math.floor(eq.price*0.2);
+    if(G.money<down){notify("💸 頭金("+fmt(down)+"円)が足りない！","warn");return;}
+    G.money-=down;
+    const remain=eq.price-down;
+    const monthly=Math.ceil(remain/5);
+    if(!G.installments)G.installments=[];
+    G.installments.push({id,name:eq.name,remain,monthly,total:eq.price});
+    lg("📋 "+eq.name+"を分割払い開始！頭金"+fmt(down)+"円、残り"+fmt(remain)+"円（月"+fmt(monthly)+"円×5回）");
+    notify("📋 分割払い開始！毎日"+fmt(monthly)+"円","info");
+  }
+  sv();render();
+}
+function payInstallments(){
+  if(!G.installments||G.installments.length===0)return;
+  G.installments=G.installments.filter(inst=>{
+    if(!inst.missed)inst.missed=0;
+    if(G.money>=inst.monthly){
+      // 正常支払い
+      G.money-=inst.monthly;
+      inst.remain-=inst.monthly;
+      // 未払いが続いていたが今回払えた場合
+      if(inst.missed>0){
+        lg("💳 "+inst.name+"の支払い再開。"+fmt(inst.monthly)+"円（残"+fmt(Math.max(0,inst.remain))+"円）");
+        inst.missed=0;
+      } else {
+        lg("💳 "+inst.name+"の分割払い "+fmt(inst.monthly)+"円（残"+fmt(Math.max(0,inst.remain))+"円）");
+      }
+      if(inst.remain<=0){
+        G.equip.push(inst.id);
+        lg("🎉 "+inst.name+"の支払い完了！使えるようになった！");
+        notify("🎉 "+inst.name+"の支払い完了！","quest");
+        return false;
+      }
+      return true;
+    } else {
+      // 支払い不履行
+      inst.missed++;
+      const happyLoss = inst.missed===1?15 : inst.missed===2?25:40;
+      G.happiness=Math.max(0,G.happiness-happyLoss);
+      if(inst.missed===1){
+        lg("😰 "+inst.name+"の支払いができなかった！幸福度-"+happyLoss+"。来日に払おう…");
+        notify("😰 分割払い不履行！幸福度-"+happyLoss,"warn");
+        return true; // まだ猶予あり
+      } else if(inst.missed===2){
+        lg("😱 "+inst.name+"の支払いが2回連続不履行！督促状が届いた。幸福度-"+happyLoss+"。");
+        notify("😱 2回目の不履行！督促状が届いた…","warn");
+        return true; // まだ猶予あり
+      } else {
+        // 3回目：強制没収
+        const alreadyOwned=G.equip.includes(inst.id);
+        if(alreadyOwned){
+          G.equip=G.equip.filter(e=>e!==inst.id);
+        }
+        lg("💀 "+inst.name+"の支払いが3回連続不履行！強制没収された…。幸福度-"+happyLoss+"。");
+        notify("💀 強制没収！"+inst.name+"が取り上げられた…","warn");
+        return false; // 削除
+      }
+    }
+  });
+}
+function nextDay(){
+  G.day++;
+  const sh=hasOrInstalling("wallet")?0.5:1.0;const ch=(Math.random()-0.48)*600000*sh;const prev=G.btcPrice;
+  G.btcPrice=Math.max(4000000,Math.round(G.btcPrice+ch));
+  // ハードウェアウォレットなし → ハック・取引所リスク
+  if(!hasOrInstalling("wallet")&&G.btc>0){
+    const hackRoll=Math.random();
+    if(hackRoll<0.04){
+      // 取引所ハック：BTC 15〜40%喪失
+      const stolen=parseFloat((G.btc*(0.15+Math.random()*0.25)).toFixed(8));
+      G.btc=parseFloat(Math.max(0,G.btc-stolen).toFixed(8));
+      G.happiness=Math.max(0,G.happiness-20);
+      lg("💀 取引所がハックされた！"+stolen.toFixed(6)+"BTC（"+(Math.round(stolen*G.btcPrice)).toLocaleString()+"円相当）が盗まれた…！ハードウェアウォレットがあれば防げた！");
+      notify("💀 取引所ハック！BTC盗難！ウォレットを買おう…","warn");
+    } else if(hackRoll<0.09){
+      // フィッシング詐欺：少額BTC喪失
+      const phished=parseFloat((G.btc*0.05).toFixed(8));
+      G.btc=parseFloat(Math.max(0,G.btc-phished).toFixed(8));
+      lg("🎣 フィッシング詐欺にあった…"+phished.toFixed(6)+"BTCが抜かれた。自己管理が大事だ。");
+      notify("🎣 フィッシング詐欺！少しBTCが減った","warn");
+    }
+  }
+  const si=Math.floor(((G.day-1)%120)/30);G.season=SEASONS[Math.min(si,3)];
+  if(hasOrInstalling("solar")){G.money+=2000;lg("☀️ ソーラーパネル発電。+2,000円");}
+  // ── BTC含み益配当（0.001BTC以上保有で含み益の0.1%/日） ────────
+  const btcVal=Math.round(G.btc*G.btcPrice);
+  if(G.btc>=0.001&&btcVal>0){
+    const dividend=Math.floor(btcVal*0.001);
+    if(dividend>0){
+      G.money+=dividend;
+      lg("₿ BTC配当 +"+dividend.toLocaleString()+"円（保有額の0.1%）");
+    }
+  }
+  // ── BTC高騰イベント（前日比+200万円以上） ─────────────────────
+  if(ch>2000000&&G.btc>0){
+    const bonus=Math.floor(Math.random()*500)+200;
+    G.subs+=bonus;
+    G.happiness=Math.min(100,G.happiness+20);
+    lg("🚀 BTCが急騰！SNSで話題になり登録者+"+bonus+"人！幸福度+20");
+    notify("🚀 BTC急騰！登録者+"+bonus+"人・幸福度+20！","quest");
+  }
+  payInstallments();
+  G.subs+=G.subs>0?Math.floor(G.subs*0.002+Math.random()*3):0;
+  // 幸福度：毎日自然に減少（猫が多いほど減りにくい）
+  const happyDecay=Math.max(1,6-G.cats.length);
+  G.happiness=Math.max(0,G.happiness-happyDecay);
+  // ── 幸福度0ペナルティ ────────────────────────────────────────
+  if(G.happiness<=0){
+    const basePenalty=2000;
+    if(G.money>=basePenalty){
+      // 所持金あり：やけ食い・衝動買いで消耗
+      const penalty=Math.floor(G.money*0.08)+basePenalty;
+      G.money-=penalty;
+      lg("😩 幸福度が底をついた…やけ食い・衝動買いで"+penalty.toLocaleString()+"円消えた");
+      notify("💸 幸福度0！やけ食いで"+penalty.toLocaleString()+"円消えた…","warn");
+    } else {
+      // 所持金0：消費者金融から借金（5,000円）
+      const loanAmt=3000;
+      G.debt=(G.debt||0)+loanAmt;
+      lg("🏦 お金も気力もない…消費者金融から"+loanAmt.toLocaleString()+"円を借りた（残債"+G.debt.toLocaleString()+"円・日利3%）");
+      notify("🏦 借金 +"+fmt(loanAmt)+"円 残債"+fmt(G.debt)+"円","warn");
+    }
+  }
+
+  // ── 借金：3日ごとに利息請求・返済 ──────────────────────────
+  if(G.debt>0){
+    // 毎日：幸福度-3・体力回復ダウン（プレッシャー）
+    G.happiness=Math.max(0,G.happiness-3);
+    G.energy=Math.min(100,G.energy+Math.floor((40+(has("boots")?20:0))*0.7));
+    const nextDue=G.debtDueDay||G.day+3;
+    if(!G.debtDueDay)G.debtDueDay=G.day+3;
+    const daysLeft=G.debtDueDay-G.day;
+    // 返済期日の前日に警告
+    if(daysLeft===1){
+      lg("⚠️ 明日が借金返済期日！残債"+G.debt.toLocaleString()+"円を用意しよう");
+      notify("⚠️ 明日が返済期日！残債"+fmt(G.debt)+"円","warn");
+    }
+    // 返済期日（3日ごと）
+    if(G.day>=G.debtDueDay){
+      const interest=Math.ceil(G.debt*0.08); // 3日分まとめて8%
+      G.debt+=interest;
+      if(G.money>=interest){
+        // 返済できる：利息分だけ強制返済
+        G.money-=interest;
+        G.debt=Math.max(0,G.debt-interest);
+        lg("💳 【返済期日】借金利息"+interest.toLocaleString()+"円を返済（残債"+G.debt.toLocaleString()+"円）次の期日はDay"+(G.debtDueDay+3));
+        notify("💳 返済完了！残債"+fmt(G.debt)+"円","info");
+      } else {
+        // 返済できない：幸福度大ダウン
+        G.happiness=Math.max(0,G.happiness-20);
+        lg("😱 【返済不能】期日に返済できなかった…幸福度-20。借金"+G.debt.toLocaleString()+"円");
+        notify("😱 返済不能！幸福度-20 借金"+fmt(G.debt)+"円","warn");
+      }
+      G.debtDueDay+=3; // 次の期日を3日後に設定
+      // 借金15万超：装備強制売却
+      if(G.debt>150000){
+        const sellable=["camera","solar","drone","axe","boots"].filter(id=>G.equip.includes(id));
+        if(sellable.length>0){
+          const sellId=sellable[0];
+          const sellEq=EQ.find(e=>e.id===sellId);
+          const sellPrice=Math.floor(sellEq.price*0.35);
+          G.equip=G.equip.filter(e=>e!==sellId);
+          G.money+=sellPrice;
+          G.debt=Math.max(0,G.debt-sellPrice);
+          G.happiness=Math.max(0,G.happiness-15);
+          lg("🔨 借金返済のため"+sellEq.name+"を二束三文("+sellPrice.toLocaleString()+"円)で売った…（残債"+G.debt.toLocaleString()+"円）");
+          notify("🔨 "+sellEq.name+"が借金で消えた…","warn");
+        }
+      }
+      // ゲームオーバー：借金50万超
+      if(G.debt>=500000){
+        G.gameOver=true;
+        G.gameOverReason="debt";
+      }
+    }
+  } else {
+    // 借金なし：通常体力回復・期日リセット
+    G.energy=Math.min(100,G.energy+(40+(has("boots")?20:0)));
+    G.debtDueDay=null;
+  }
+
+  // ── ゲームオーバー判定：所持金0＋借金あり＋幸福度0が5日連続 ───
+  if(G.money<=0&&G.debt>0&&G.happiness<=0){
+    G.debtDays=(G.debtDays||0)+1;
+    if(G.debtDays>=10){
+      G.gameOver=true;
+      G.gameOverReason="broke";
+    }
+  } else {
+    G.debtDays=0;
+  }
+
+  G.actLeft=3;
+  lg("📅 Day"+G.day+" — "+SM[G.season].label+"。BTC"+(G.btcPrice>prev?"↑":"↓")+Math.abs(Math.round(ch/10000))+"万円変動。");
+  if(Math.random()<0.12){const evs=SE[G.season]||[];PE=evs[Math.floor(Math.random()*evs.length)]||null;}
+  checkQ();sv();render();
+  if(PE)showEv();
+}
+function showEv(){
+  const sm=SM[G.season];
+  document.getElementById("modal-emoji").textContent=PE.title.split(" ")[0];
+  document.getElementById("modal-title").textContent=PE.title;
+  document.getElementById("modal-title").style.color=sm.accent;
+  document.getElementById("modal-desc").textContent=PE.desc;
+  document.getElementById("modal-ok").style.background="linear-gradient(135deg,"+sm.accent+",#2d5a1a)";
+  document.getElementById("modal").classList.add("show");
+}
+function applyEvent(){
+  if(PE){PE.fx(G);lg("✨ イベント："+PE.title);PE=null;}
+  document.getElementById("modal").classList.remove("show");
+  checkQ();sv();render();
+}
+function resetGame(){
+  // confirm()はローカルファイルでブロックされる場合があるため独自モーダル使用
+  document.getElementById("confirm-modal").style.display="flex";
+}
+function confirmReset(){
+  document.getElementById("confirm-modal").style.display="none";
+  G=fresh();PE=null;curTab="action";
+  try{localStorage.removeItem("tcl3");}catch{}
+  notify("🔄 新しいゲームを始めた","info");render();
+}
+function cancelReset(){
+  document.getElementById("confirm-modal").style.display="none";
+}
+function restartGame(){
+  G=fresh();PE=null;curTab="action";
+  try{localStorage.removeItem("tcl3");}catch{}
+  render();
+}
+function switchTab(t){curTab=t;render();}
+
+function cabinEmoji(lv){
+  if(lv<2)  return"🪵 丸太小屋";
+  if(lv<3)  return"🛖 掘っ立て小屋";
+  if(lv<4)  return"🏚 古い小屋";
+  if(lv<5)  return"🏠 ちゃんとした小屋";
+  if(lv<6)  return"🏡 居心地のいい小屋";
+  if(lv<7)  return"🏘 立派な小屋";
+  if(lv<8)  return"🏗 改築中の家";
+  if(lv<9)  return"🏠✨ 山の家";
+  if(lv<10) return"🏡🌿 こだわりの家";
+  return"🏡🌲 夢の山の家";
+}
+function render(){
+  // ── ゲームオーバー ────────────────────────────────────────
+  if(G.gameOver){
+    document.body.style.background="linear-gradient(160deg,#1a0a0a 0%,#2a0808 100%)";
+    const reason=G.gameOverReason==="debt"
+      ?"借金"+fmt(G.debt)+"円。<br>利息に追われ、山を手放すしかなかった。"
+      :"所持金ゼロ、借金あり、幸福度ゼロが5日続いた。<br>心も財布も完全に空になった。";
+    document.getElementById("app").innerHTML=`
+      <div style="text-align:center;padding:50px 20px;">
+        <div style="font-size:64px;margin-bottom:16px;">😔</div>
+        <div style="font-size:11px;letter-spacing:4px;color:#a04040;margin-bottom:8px;">GAME OVER</div>
+        <h1 style="font-size:22px;color:#d4a0a0;margin-bottom:16px;">テロルは山を去った</h1>
+        <div style="background:rgba(120,30,30,0.2);border:1px solid rgba(180,60,60,0.3);border-radius:12px;padding:16px;margin-bottom:16px;">
+          <div style="font-size:13px;color:#c08080;line-height:2.0;">${reason}</div>
+        </div>
+        <div style="font-size:13px;color:#806060;line-height:1.9;margin-bottom:8px;">
+          <span style="color:#a08060;">Day ${G.day}</span> まで生き抜いた。<br>
+          登録者 <span style="color:#a08060;">${fmt(G.subs)}人</span>、小屋 <span style="color:#a08060;">${cabinEmoji(G.lv)}</span>
+        </div>
+        <div style="font-size:11px;color:#604040;margin-bottom:28px;">
+          ${G.cats.length>0?"🐱 "+G.cats.join(" ")+"は、静かに残った。":"猫さえ、いなかった。"}
+        </div>
+        <button onclick="restartGame()" style="padding:14px 32px;border-radius:10px;border:none;background:linear-gradient(135deg,#803030,#501010);color:#fff;font-size:15px;font-weight:800;cursor:pointer;">
+          🌱 もう一度、山へ
+        </button>
+      </div>`;
+    return;
+  }
+  const sm=SM[G.season];
+  document.body.style.background=sm.bg;
+  const fb=document.getElementById("fb-next");
+  if(fb)fb.style.background="linear-gradient(135deg,"+sm.accent+",#2d5a1a)";
+
+  const bv=Math.round(G.btc*G.btcPrice),tot=G.money+bv,dq=G.quests.filter(q=>q.done).length;
+  const ACTS=[
+    {id:"chop",    icon:"🪓",name:"薪を割る",  cost:15, boost:hasOrInstalling("axe"),    desc:hasOrInstalling("axe")?"木材+6・500円":"木材+3・500円"},
+    {id:"film",    icon:"📹",name:"動画撮影",  cost:20, boost:hasOrInstalling("camera"), desc:hasOrInstalling("camera")?"登録者増加×2":"登録者・収益UP"},
+    {id:"build",   icon:"🔨",name:"DIY工事",  cost:30, boost:false,
+      desc:(()=>{const lv=G.lv;
+        if(lv<3) return"木材5本（+0.5）";
+        if(lv<5) return"木材15・石材3・5千円（+0.25）";
+        if(lv<7) return"木材25・石材8・金属2・2万円（+0.2）";
+        if(lv<9) return"木材40・石材15・金属5・5万円（+0.1）";
+        return"木材60・石材25・金属10・10万円（+0.1）";
+      })()},
+    {id:"btc",     icon:"₿", name:"BTC積立",  cost:0,  boost:false,          desc:"1万円積立"},
+    {id:"btcsell", icon:"💴",name:"BTC売却",  cost:0,  boost:false,          desc:G.debt>0?"借金返済に充当":"0.001BTC換金"},
+    {id:"explore", icon:"🌲",name:"山を散策", cost:10, boost:has("drone"),   desc:has("drone")?"🚁ドローン使用→必ず猫！":"石材・金属入手＋猫は稀"},
+    {id:"rest",    icon:"☕",name:"休む",      cost:0,  boost:has("boots"),   desc:has("boots")?"体力+60":"体力+40"},
+    {id:"parttime",icon:"🏪",name:"アルバイト", cost:25, boost:false,           desc:"8,000円・幸福-20・一日消費"},
+  ];
+  let tc="";
+  let tabClass="tab-content";
+  if(curTab==="action"){
+    tabClass="tab-content action-tab";
+    const dis=G.actLeft<=0;
+    const dots=["","🔴","🟡","🟢"];
+    tc+='<div class="action-grid">'+ACTS.map(a=>{return`<button class="action-btn${a.boost?" boosted":""}" onclick="doAction('${a.id}')" ${(dis)?'style="opacity:0.35;cursor:not-allowed;"':''}><div class="action-icon">${a.icon}</div><div class="action-text"><div class="action-name">${a.name}</div><div class="action-boost" style="color:${a.boost?"#8aee40":"#8aaa68"};">${a.desc}</div><div class="action-cost">⚡${a.cost>0?"-"+a.cost:a.cost===0?"消費なし":"+"+Math.abs(a.cost)}</div></div></button>`}).join("")+"</div>";
+  } else if(curTab==="quest"){
+    tc=QD.map(qd=>{const qs=G.quests.find(q=>q.id===qd.id),done=qs&&qs.done;return`<div class="list-item${done?" done":""}"><div class="list-icon">${done?"✅":qd.icon}</div><div class="list-body"><div class="list-title${done?" done":""}">${qd.title}</div><div class="list-desc">${qd.desc}</div></div><div class="list-reward">${fmt(qd.reward)}円</div></div>`;}).join("");
+  } else if(curTab==="equip"){
+    tc=EQ.map(eq=>{
+      const owned=has(eq.id);
+      const inst=G.installments&&G.installments.find(i=>i.id===eq.id);
+      const ok=G.money>=eq.price;
+      const downOk=G.money>=Math.floor(eq.price*0.2);
+      let btn="";
+      if(owned) btn='<div class="owned-badge">所持済み</div>';
+      else if(inst) btn=`<div style="font-size:10px;color:#f0a830;text-align:right;">⏳分割中<br>残${fmt(inst.remain)}円</div>`;
+      else if(eq.id==="drone") btn=`<button class="buy-btn ${ok?"ok":"ng"}" onclick="buyEq('${eq.id}','full')">一括</button>`;
+      else btn=`<div style="display:flex;flex-direction:column;gap:4px;flex-shrink:0;">
+        <button class="buy-btn ${ok?"ok":"ng"}" onclick="buyEq('${eq.id}','full')">一括</button>
+        <button class="buy-btn ${downOk?"ok":"ng"}" style="font-size:10px;padding:5px 8px;" onclick="buyEq('${eq.id}','install')">分割(頭金${fmt(Math.floor(eq.price*0.2))}円)</button>
+      </div>`;
+      return`<div class="list-item${owned?" done":""}"><div class="equip-icon">${eq.icon}</div><div class="list-body"><div class="list-title${owned?" done":""}">${eq.name}</div><div class="list-desc">${eq.desc}</div><div class="equip-price">${fmt(eq.price)}円</div></div>${btn}</div>`;
+    }).join("");
+  } else if(curTab==="log"){
+    tc='<div class="log-box">'+G.log.map(l=>`<div class="log-entry">${l}</div>`).join("")+"</div>";
+  }
+  document.getElementById("app").innerHTML=`
+    <div class="header-row">
+      <div class="header-left">
+        <div class="sub-title" style="color:${sm.accent}">TERORU'S CABIN LIFE</div>
+        <h1>テロルの小屋暮らし</h1>
+        <div class="season-info">${sm.label} ｜ Day ${G.day} ｜ ${getDayDesc(G.season,G.day)}</div>
+      </div>
+      <div class="act-badge" style="color:${G.actLeft>0?sm.accent:'#e05050'}">${G.actLeft>0?'残'+G.actLeft+'回':'行動終了🌙'}</div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card" style="${G.debt>0?'border-color:rgba(220,80,80,0.4);':''}"><div class="stat-label">💰 所持金</div><div class="stat-val" style="${G.money<=0?'color:#e05050;':''}">${fmt(G.money)}円</div><div class="stat-sub">${G.debt>0?'🚨 借金'+fmt(G.debt)+'円':('総資産 '+fmt(tot)+'円')}</div></div>
+      <div class="stat-card"><div class="stat-label">₿ BTC ${G.btc>=0.001?'<span style="color:#f0a830;font-size:9px;">配当中✨</span>':''}</div><div class="stat-val">${G.btc.toFixed(4)}</div><div class="stat-sub">${fmt(bv)}円 / 配当${fmt(Math.floor(bv*0.001))}円/日</div></div>
+      <div class="stat-card"><div class="stat-label">📺 登録者</div><div class="stat-val">${fmt(G.subs)}人</div><div class="stat-sub">${cabinEmoji(G.lv)} Lv${G.lv.toFixed(1)}</div></div>
+      <div class="stat-card"><div class="stat-label">🐱 猫 ｜ 🪵資材</div><div class="stat-val" style="font-size:13px">${G.cats.length>0?G.cats.join(" "):"いない"}</div><div class="stat-sub">木${G.wood} 石${G.stone||0} 鉄${G.metal||0}</div></div>
+    </div>
+    <div class="bars">
+      <div class="bar-wrap"><div class="bar-head"><span>⚡ 体力</span><span>${G.energy}/100</span></div><div class="bar-track"><div class="bar-fill" style="width:${G.energy}%;background:#e8a020;"></div></div></div>
+      <div class="bar-wrap"><div class="bar-head"><span>😊 幸福度</span><span>${G.happiness}/100</span></div><div class="bar-track"><div class="bar-fill" style="width:${G.happiness}%;background:#e05080;"></div></div></div>
+    </div>
+    <div class="tabs">
+      ${[["action","🎮 行動"],["quest","📋 クエスト"],["equip","⚙️ 装備"],["log","📜 ログ"]].map(([id,lb])=>`<button class="tab-btn${curTab===id?" active":""}" style="${curTab===id?"background:"+sm.accent+";":""}" onclick="switchTab('${id}')">${lb}</button>`).join("")}
+    </div>
+    <div class="${tabClass}">${tc}</div>
+    <div class="save-note">※ データはブラウザに自動保存されます</div>`;
+}
+function updateFloating(){
+  const fb=document.getElementById("floating-btns");
+  const fn=document.getElementById("float-next");
+  if(!fb)return;
+  const show=G.actLeft<=0&&!G.gameOver;
+  if(show){
+    fb.classList.add("visible");
+    const sm=SM[G.season]||SM.spring;
+    fn.style.background=`linear-gradient(135deg,${sm.accent},#2d5a1a)`;
+    fn.style.boxShadow=`0 4px 20px ${sm.accent}66`;
+  } else {
+    fb.classList.remove("visible");
+  }
+}
+const _origRender=render;
+render=function(){_origRender();updateFloating();};
+render();
+</script>
+</body>
+</html>
